@@ -1,0 +1,41 @@
+name: Publish checked C182 and C180 Lean Pool commits
+'on':
+  push:
+    branches: [stage-c182-c180-checked-pool]
+    paths: [.github/workflows/publish-c182-c180-pool.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Verify and publish the tested proof commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/checked-commits"
+          archive="$RUNNER_TEMP/checked-commits.tar.gz"
+          mkdir -p "$payload"
+          git show "$GITHUB_SHA:c182-c180-checked-commits.tar.gz" > "$archive"
+          printf '%s  %s\n' '26bf3875d27fdfc44048747784a1e3a8c4d66338bc9e9ced3d6698db160bbcc0' "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$payload"
+          (cd "$payload"; sha256sum --check <<'CHECKSUMS'
+          ecd8d78f4238e0ae48746ab99d035d0f98ef4e776184824f283f3d7d87fb0da0  C182.patch
+          ce9405d6931e736061a182fe4138b4171f5cc69a24160a185570945b6131c33b  C182.commit
+          24efeff0f6c0caafd721b10df8bcfc9ecc2fe8a35eaa670ae5da51de2c59ed0f  C180.patch
+          42861d5bab46e6ae95cc299285e9fdc045050f73c49f8a100a2a0c6bd6b12985  C180.commit
+          CHECKSUMS
+          )
+          git fetch --no-tags https://github.com/LeanPool/lean-pool.git d62c08d89733f3928c5665755c6c8d36a87047d3
+          git reset --hard d62c08d89733f3928c5665755c6c8d36a87047d3
+          git apply --index "$payload/C182.patch"
+          test "$(git write-tree)" = 906f9535ec6c17089e6435c762fa5bd551011162
+          test "$(git hash-object -t commit -w --stdin < "$payload/C182.commit")" = 350574104e390b4c0d5dadb3e9ecf760ae7cadb2
+          git push origin 350574104e390b4c0d5dadb3e9ecf760ae7cadb2:refs/heads/abph-c182-original-v04-pool
+          git reset --hard d62c08d89733f3928c5665755c6c8d36a87047d3
+          git apply --index "$payload/C180.patch"
+          test "$(git write-tree)" = 6128fe6f1a4e896ba6eb51739481a7581d387c34
+          test "$(git hash-object -t commit -w --stdin < "$payload/C180.commit")" = 4f64bbdaab5f875c11369889d5f162b4daac321a
+          git push origin 4f64bbdaab5f875c11369889d5f162b4daac321a:refs/heads/abph-c180-b246-pool
