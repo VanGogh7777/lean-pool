@@ -1,0 +1,29 @@
+name: Publish checked C113 proof tree
+'on':
+  push:
+    branches: [stage-c113-pool-source]
+    paths: [.github/workflows/publish-c113-proof-tree.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: abph-c113-v05-source-bound
+      - name: Verify archive and publish the exact tested tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 8ba47778d833e03e269be15cd11a5137bc8dd69f
+          git fetch --no-tags origin "$GITHUB_SHA"
+          archive="$RUNNER_TEMP/c113-proof-tree.tar.gz"
+          git show "$GITHUB_SHA:c113-proof-tree.tar.gz" > "$archive"
+          printf '%s  %s\n' '6f2b3da75617afed56ed03d574de2d17210adf3d3de3275ee90effa4d9dae280' "$archive" | sha256sum --check
+          tar -xzf "$archive"
+          git add --all
+          test "$(git write-tree)" = bb70df55858c2f53f3ec93f69932366ab8db5b2b
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish the checked C113 Lean Pool tree'
+          git push origin HEAD:refs/heads/abph-c113-v05-source-bound
