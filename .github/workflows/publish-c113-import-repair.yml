@@ -1,0 +1,85 @@
+name: Publish checked C113 import repair
+'on':
+  push:
+    branches: [stage-c173-c185-pool-source]
+    paths: [.github/workflows/publish-c113-import-repair.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Apply the checked C113 patch on its exact PR head
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/abph-c113-v05-source-bound
+          test "$(git rev-parse FETCH_HEAD)" = c6aab8be5f701d2a20048f0f5375834b192b4312
+          git reset --hard c6aab8be5f701d2a20048f0f5375834b192b4312
+          patch="$RUNNER_TEMP/c113-import.patch"
+          base64 --decode > "$patch" <<'PATCH'
+          ZGlmZiAtLWdpdCBhL0xlYW5Qb29sL0Zpbml0ZVN0cmljdEtNU0xvY2FsaXR5L0MxMTNDUERpYW1v
+          bmRJZGVudGl0eS5sZWFuIGIvTGVhblBvb2wvRmluaXRlU3RyaWN0S01TTG9jYWxpdHkvQzExM0NQ
+          RGlhbW9uZElkZW50aXR5LmxlYW4KaW5kZXggM2IzYWIxMThiZjNhZTU2ZmY0MWExMDI1MDg0Nzk5
+          NmIzMGY0MzQ5NS4uZWRlOTUxMjBjMDMxNjI0MDFmNmY2ZmYzMzBlOTZiMDMyODQ5MmM1ZCAxMDA2
+          NDQKLS0tIGEvTGVhblBvb2wvRmluaXRlU3RyaWN0S01TTG9jYWxpdHkvQzExM0NQRGlhbW9uZElk
+          ZW50aXR5LmxlYW4KKysrIGIvTGVhblBvb2wvRmluaXRlU3RyaWN0S01TTG9jYWxpdHkvQzExM0NQ
+          RGlhbW9uZElkZW50aXR5LmxlYW4KQEAgLTIxLDYgKzIxLDE0IEBAIG9wZW4gc2NvcGVkIENvbXBs
+          ZXhPcmRlciBNYXRyaXhPcmRlciBCaWdPcGVyYXRvcnMgTWF0cml4Lk5vcm1zLkwyT3BlcmF0b3IK
+          IG5hbWVzcGFjZSBDMTEzLlNjaGF0dGVuT25lCiB2YXJpYWJsZSB7biBrIDogVHlwZSp9IFtGaW50
+          eXBlIG5dIFtEZWNpZGFibGVFcSBuXSBbRmludHlwZSBrXQogCitvbWl0IFtGaW50eXBlIG5dIFtE
+          ZWNpZGFibGVFcSBuXSBpbgorbGVtbWEgbWF0cml4QW1wbGlmaWNhdGlvbl9zbXVsIHttIDogVHlw
+          ZSp9CisgICAgKHogOiDihIIpIChUIDogTWF0cml4IG4gbiDihIIg4oaS4oKXW+KEgl0gTWF0cml4
+          IG4gbiDihIIpCisgICAgKFggOiBNYXRyaXggKG4gw5cgbSkgKG4gw5cgbSkg4oSCKSA6CisgICAg
+          bWF0cml4QW1wbGlmaWNhdGlvbiAoeiDigKIgVCkgWCA9IHog4oCiIG1hdHJpeEFtcGxpZmljYXRp
+          b24gVCBYIDo9IGJ5CisgIGV4dCBhIGIKKyAgcmZsCisKIC8tLSBHZW51aW5lIGFsbC1pbnB1dCBm
+          aW5pdGUtYW5jaWxsYSBkaWFtb25kIHZhbHVlcywgd2l0aCBzeXN0ZW0gaW5kaWNlcyBmaXJzdC4K
+          IEZpbiAwIGlzIGhhcm1sZXNzIGFuZCBGaW4gMSBjb250YWlucyB0aGUgdW5hbXBsaWZpZWQgYXR0
+          YWluaW5nIHN0YXRlLiAtLwogZGVmIGRpYW1vbmRWYWx1ZXMgKFQgOiBNYXRyaXggbiBuIOKEgiDi
+          hpLigpdb4oSCXSBNYXRyaXggbiBuIOKEgikgOiBTZXQg4oSdIDo9CmRpZmYgLS1naXQgYS9MZWFu
+          UG9vbC9GaW5pdGVTdHJpY3RLTVNMb2NhbGl0eS9DMTEzQ1BOb2lzZVRhaWwubGVhbiBiL0xlYW5Q
+          b29sL0Zpbml0ZVN0cmljdEtNU0xvY2FsaXR5L0MxMTNDUE5vaXNlVGFpbC5sZWFuCmluZGV4IGQx
+          NjEyYzdkN2MzOTUyODc4ZTRhMzI5NGEwMzE0MjM0NGU4NDQzYjMuLjU3YTRhMThkZDRjYzBmOGI2
+          MTNhMTg2NDIyMDQ2MGIyZGJiOWYwYWEgMTAwNjQ0Ci0tLSBhL0xlYW5Qb29sL0Zpbml0ZVN0cmlj
+          dEtNU0xvY2FsaXR5L0MxMTNDUE5vaXNlVGFpbC5sZWFuCisrKyBiL0xlYW5Qb29sL0Zpbml0ZVN0
+          cmljdEtNU0xvY2FsaXR5L0MxMTNDUE5vaXNlVGFpbC5sZWFuCkBAIC0yMSwxNCArMjEsNiBAQCBv
+          cGVuIHNjb3BlZCBDb21wbGV4T3JkZXIgTWF0cml4T3JkZXIgQmlnT3BlcmF0b3JzIE1hdHJpeC5O
+          b3Jtcy5MMk9wZXJhdG9yCiBuYW1lc3BhY2UgQzExMy5TY2hhdHRlbk9uZQogdmFyaWFibGUge24g
+          ayBsIDogVHlwZSp9IFtGaW50eXBlIG5dIFtEZWNpZGFibGVFcSBuXSBbRmludHlwZSBrXSBbRmlu
+          dHlwZSBsXQogCi1vbWl0IFtGaW50eXBlIG5dIFtEZWNpZGFibGVFcSBuXSBpbgotbGVtbWEgbWF0
+          cml4QW1wbGlmaWNhdGlvbl9zbXVsIHttIDogVHlwZSp9Ci0gICAgKHogOiDihIIpIChUIDogTWF0
+          cml4IG4gbiDihIIg4oaS4oKXW+KEgl0gTWF0cml4IG4gbiDihIIpCi0gICAgKFggOiBNYXRyaXgg
+          KG4gw5cgbSkgKG4gw5cgbSkg4oSCKSA6Ci0gICAgbWF0cml4QW1wbGlmaWNhdGlvbiAoeiDigKIg
+          VCkgWCA9IHog4oCiIG1hdHJpeEFtcGxpZmljYXRpb24gVCBYIDo9IGJ5Ci0gIGV4dCBhIGIKLSAg
+          cmZsCi0KIC8tLSBTY2FsYXIgaG9tb2dlbmVpdHkgZm9yIHRoZSBwcm92ZWQgQ1AtbWFwIG5vcm0s
+          IHdpdGggYSBnZW51aW5lIHN1cHJlbXVtLgogQ29tcGxleCBzY2FsYXJzIGFyZSBwZXJtaXR0ZWQ7
+          IHBvc2l0aXZpdHkgb2YgdGhlIHBoeXNpY2FsIHRhaWwgdXNlcyBh4omlMCBiZWxvdy4gLS8KIHRo
+          ZW9yZW0gc2NhbGVkX25vaXNlX2RpYW1vbmROb3JtX2VxICh6IDog4oSCKSAoTCA6IGsg4oaSIE1h
+          dHJpeCBuIG4g4oSCKSA6CmRpZmYgLS1naXQgYS9MZWFuUG9vbC9GaW5pdGVTdHJpY3RLTVNMb2Nh
+          bGl0eS9DMTEzR2VuZXJhdG9yRGlhbW9uZC5sZWFuIGIvTGVhblBvb2wvRmluaXRlU3RyaWN0S01T
+          TG9jYWxpdHkvQzExM0dlbmVyYXRvckRpYW1vbmQubGVhbgppbmRleCBjYmVhNjdiYTlhMGViYmRm
+          YmRhOGZkYjg2YmI5MDcxOWNhNGYyNTM5Li5kNmYxZTI3YzAxNTI0ZTFkYTVkNzg0OGI4OGE3Nzkz
+          ZTYxNWQzOGM0IDEwMDY0NAotLS0gYS9MZWFuUG9vbC9GaW5pdGVTdHJpY3RLTVNMb2NhbGl0eS9D
+          MTEzR2VuZXJhdG9yRGlhbW9uZC5sZWFuCisrKyBiL0xlYW5Qb29sL0Zpbml0ZVN0cmljdEtNU0xv
+          Y2FsaXR5L0MxMTNHZW5lcmF0b3JEaWFtb25kLmxlYW4KQEAgLTcsNyArNyw2IEBAIEF1dGhvcnM6
+          IE1hcmsgR2xhZGRlbgogbW9kdWxlCiAKIHB1YmxpYyBpbXBvcnQgTGVhblBvb2wuRmluaXRlU3Ry
+          aWN0S01TTG9jYWxpdHkuQzExM1RyYWNlSWRlYWwKLXB1YmxpYyBpbXBvcnQgTGVhblBvb2wuRmlu
+          aXRlU3RyaWN0S01TTG9jYWxpdHkuQzExM1BoeXNpY2FsTm9pc2VUYWlsCiAKIC8tISBGaW5pdGUt
+          YW5jaWxsYSB0cmFjZS1ub3JtIGJvdW5kcyBmb3IgYWN0dWFsIGZvcndhcmQgR0tTTCBnZW5lcmF0
+          b3JzLiAtLwogCg==
+          PATCH
+          printf '%s  %s\n' '36c15b7a2838950dd7e37838049c708041ea2ac5a5b5e96364b58a9d3e9f4a27' "$patch" | sha256sum --check
+          git apply --index "$patch"
+          test "$(git write-tree)" = 0881e32efb8230deae5e8ff3be4dcce2eb2d13c6
+          actual="$(base64 --decode <<'COMMIT' | git hash-object -t commit -w --stdin
+          dHJlZSAwODgxZTMyZWZiODIzMGRlYWU1ZThmZjNiZTRkY2NlMmViMmQxM2M2CnBhcmVudCBjNmFh
+          YjhiZTVmNzAxZDJhMjAwNDhmMGY1Mzc1ODM0YjE5MmI0MzEyCmF1dGhvciBBYlBoIExlYW4gPGFi
+          cGgtbGVhbkBsb2NhbC5pbnZhbGlkPiAxNzk2NTQ4ODM0IC0wNzAwCmNvbW1pdHRlciBBYlBoIExl
+          YW4gPGFicGgtbGVhbkBsb2NhbC5pbnZhbGlkPiAxNzk2NTQ4ODM0IC0wNzAwCgpLZWVwIGdlbmVy
+          aWMgbWF0cml4IGFtcGxpZmljYXRpb24gaW5kZXBlbmRlbnQgb2YgcGh5c2ljYWwgcmVzZXQK
+          COMMIT
+          )"
+          test "$actual" = 199d0c247c7fdb9addeb164ffba568c885301cb4
+          git push origin "$actual:refs/heads/abph-c113-v05-source-bound"
