@@ -1,0 +1,43 @@
+name: Publish checked C173 and C185 Lean Pool commits
+'on':
+  push:
+    branches: [stage-c173-c185-pool-source]
+    paths: [.github/workflows/publish-c173-c185-pool.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Verify and publish the exact tested commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$RUNNER_TEMP/checked-commits"
+          archive="$RUNNER_TEMP/checked-commits.tar.gz"
+          mkdir -p "$payload"
+          git show "$GITHUB_SHA:c173-c185-checked-commits.tar.gz" > "$archive"
+          printf '%s  %s\n' '737d8b5291feabba74bc986029c32f2bd8c8fb512198411b7212a76efe56c2c3' "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$payload"
+          (
+            cd "$payload"
+            sha256sum --check <<'CHECKSUMS'
+          d48ccbed81548c8b6faab46d5d6cbc76198fc05937fb2f1dc1fc4ee8d4b98bcb  C173.patch
+          68a25ce3749f5ace1c7e7ab496ac01401098de32177e03ea0fdef73bae044927  C173.commit
+          4c72233ebcfb2bac0044c509da6e88a927bca9d3c788179d1aaaab9304104dce  C185.patch
+          604b9ab0b7c548f8cfca0040ad6705f8a6db4e5791cea0ae9a9cbe17ffa7984a  C185.commit
+          CHECKSUMS
+          )
+          git fetch --no-tags https://github.com/LeanPool/lean-pool.git f9dea40d813350b6d37cdf4771c58f5cb6ea7db3
+          git reset --hard f9dea40d813350b6d37cdf4771c58f5cb6ea7db3
+          git apply --index "$payload/C173.patch"
+          test "$(git write-tree)" = 1136fc96db2cff830784ee942e0d29ee56e20ecf
+          test "$(git hash-object -t commit -w --stdin < "$payload/C173.commit")" = 281109685f512abc918a4aeb0fd4cb1cad0eeba6
+          git push origin 281109685f512abc918a4aeb0fd4cb1cad0eeba6:refs/heads/abph-c173-final-source-bound
+          git reset --hard f9dea40d813350b6d37cdf4771c58f5cb6ea7db3
+          git apply --index "$payload/C185.patch"
+          test "$(git write-tree)" = 10c1fdca43e3d519290220c7ff97c513ff62bddf
+          test "$(git hash-object -t commit -w --stdin < "$payload/C185.commit")" = c86e3ff419970a50ca7edd00435fdecf7321c677
+          git push origin c86e3ff419970a50ca7edd00435fdecf7321c677:refs/heads/abph-c185-b146-source-bound
