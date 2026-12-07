@@ -1,0 +1,25 @@
+name: Apply the validated C126 review documentation
+'on':
+  push:
+    branches: [stage-c179-checked-pool]
+    paths: [.github/workflows/publish-c126-pr1221-review-docs.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: abph-c126-v06-headline-pool
+      - name: Fast-forward to the reviewed commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 774b68d72b4e132c1ece550ce49ab96b0ba67150
+          git fetch --depth 2 https://github.com/LeanPool/lean-pool.git refs/heads/fix/pr-1221-c126-review-docs
+          test "$(git rev-parse FETCH_HEAD)" = 673177f3b190cbfdff3bacb1b4b3d9dc55e06927
+          test "$(git rev-parse FETCH_HEAD^)" = 774b68d72b4e132c1ece550ce49ab96b0ba67150
+          test "$(git rev-parse 'FETCH_HEAD^{tree}')" = 426c5ea1b6b9a84d2cb87155888e820856f22756
+          git push origin 673177f3b190cbfdff3bacb1b4b3d9dc55e06927:refs/heads/abph-c126-v06-headline-pool
