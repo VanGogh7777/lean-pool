@@ -1,0 +1,46 @@
+name: Publish the checked C126 headline contribution
+'on':
+  push:
+    branches:
+    - stage-c179-checked-pool
+    paths:
+    - .github/workflows/publish-c126-headline-pool.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - name: Apply and publish the exact tested commit
+      shell: bash
+      run: 'set -euo pipefail
+
+        cp .github/workflows/c126-headline-checked.patch.gz "$RUNNER_TEMP/c126.patch.gz"
+
+        printf ''%s  %s\n'' ''f5833e71a5cbaeecc37e745c7f20060022a7fb83f70a1a504ac8cc14346f674c''
+        "$RUNNER_TEMP/c126.patch.gz" | sha256sum --check
+
+        gzip -dc "$RUNNER_TEMP/c126.patch.gz" > "$RUNNER_TEMP/c126.patch"
+
+        printf ''%s  %s\n'' ''7f9a295975d772ac5c99b3a2e37be6857849c3137a028b4088f25e0760c14a60''
+        "$RUNNER_TEMP/c126.patch" | sha256sum --check
+
+        printf ''%s'' ''dHJlZSBmNWZmMmRhYmExYmVkMzQyZDUyZTYzOWI3OWY2YzBkZjYzN2NmODRiCnBhcmVudCAwMzkzYmI1Mzc0NzZhY2FiYzEzZmE1ZGVkN2M4MDU4NDQ0OWIyYjBhCmF1dGhvciBNYXJrIEdsYWRkZW4gPFZhbkdvZ2g3Nzc3QHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbT4gMTc5NjYxNDI4NSAtMDcwMApjb21taXR0ZXIgTWFyayBHbGFkZGVuIDxWYW5Hb2doNzc3N0B1c2Vycy5ub3JlcGx5LmdpdGh1Yi5jb20+IDE3OTY2MTQ1MjAgLTA3MDAKCkZvcm1hbGl6ZSB0aGUgQzEyNiBjb21wYWN0LWdyb3VwIGNhdGFseXNpcyBoZWFkbGluZQo=''
+        | base64 -d > "$RUNNER_TEMP/c126.commit"
+
+        git fetch --depth 1 https://github.com/LeanPool/lean-pool.git 0393bb537476acabc13fa5ded7c80584449b2b0a
+
+        git checkout --detach FETCH_HEAD
+
+        test "$(git rev-parse HEAD)" = 0393bb537476acabc13fa5ded7c80584449b2b0a
+
+        git apply --index "$RUNNER_TEMP/c126.patch"
+
+        test "$(git write-tree)" = f5ff2daba1bed342d52e639b79f6c0df637cf84b
+
+        test "$(git hash-object -t commit -w --stdin < "$RUNNER_TEMP/c126.commit")"
+        = 774b68d72b4e132c1ece550ce49ab96b0ba67150
+
+        git push origin 774b68d72b4e132c1ece550ce49ab96b0ba67150:refs/heads/abph-c126-v06-headline-pool'
