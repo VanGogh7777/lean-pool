@@ -1,0 +1,25 @@
+name: Apply the validated C153 review fix
+'on':
+  push:
+    branches: [stage-c179-checked-pool]
+    paths: [.github/workflows/publish-c153-pr1220-review-fix.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: abph-c153-v011-broader-pool
+      - name: Fast-forward to the reviewed commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ab311ec6aefcf05c31f5db17a2eba95d440bfa10
+          git fetch --depth 2 https://github.com/LeanPool/lean-pool.git refs/heads/fix/pr-1220-share-fourier-proofs-20261207
+          test "$(git rev-parse FETCH_HEAD)" = 59eb08e58c08b0bfe7a6a4ac7361280804d3823f
+          test "$(git rev-parse FETCH_HEAD^)" = ab311ec6aefcf05c31f5db17a2eba95d440bfa10
+          test "$(git rev-parse 'FETCH_HEAD^{tree}')" = 2c9681ccaaf46b3fd7351a7d699e861f26f03d3b
+          git push origin 59eb08e58c08b0bfe7a6a4ac7361280804d3823f:refs/heads/abph-c153-v011-broader-pool
