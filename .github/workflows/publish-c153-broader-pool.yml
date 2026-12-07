@@ -1,0 +1,46 @@
+name: Publish the checked C153 Lean Pool contribution
+'on':
+  push:
+    branches:
+    - stage-c179-checked-pool
+    paths:
+    - .github/workflows/publish-c153-broader-pool.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    - name: Apply and publish the exact tested commit
+      shell: bash
+      run: 'set -euo pipefail
+
+        cp .github/workflows/c153-broader-checked.patch.gz "$RUNNER_TEMP/c153.patch.gz"
+
+        printf ''%s  %s\n'' ''77b4a95564cc32c7bc91b8c93f59abf194049148fdcb31d10aa4c1d515edbbb3''
+        "$RUNNER_TEMP/c153.patch.gz" | sha256sum --check
+
+        gzip -dc "$RUNNER_TEMP/c153.patch.gz" > "$RUNNER_TEMP/c153.patch"
+
+        printf ''%s  %s\n'' ''9e0f97e9e7f2e22d0302061c62f0a8a65d6babcd8d928fa4e1a7d1e9c779a2d7''
+        "$RUNNER_TEMP/c153.patch" | sha256sum --check
+
+        printf ''%s'' ''dHJlZSA4NTUwNGE0MmM0OTMzMzBjZmQ3YWFhYzUyYzE5Nzk3YTFlMGJmNWMxCnBhcmVudCBiNjRhM2I2OWNiNjVjOGM0OGMxYWQ5NzU3MDM1ZmRmM2ZmYzY4ZmYxCmF1dGhvciBNYXJrIEdsYWRkZW4gPFZhbkdvZ2g3Nzc3QHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbT4gMTc5NjYwNzA0OCAtMDcwMApjb21taXR0ZXIgTWFyayBHbGFkZGVuIDxWYW5Hb2doNzc3N0B1c2Vycy5ub3JlcGx5LmdpdGh1Yi5jb20+IDE3OTY2MDcwNDggLTA3MDAKCkFkZCBDMTUzIGZpeGVkLXRhcmdldCBGb3VyaWVyIGxpbWl0cyBhbmQgZXhhY3Qgbm9pc3ktc2hpZnQgYm91bmRzCg==''
+        | base64 -d > "$RUNNER_TEMP/c153.commit"
+
+        git fetch --depth 1 https://github.com/LeanPool/lean-pool.git b64a3b69cb65c8c48c1ad9757035fdf3ffc68ff1
+
+        git checkout --detach FETCH_HEAD
+
+        test "$(git rev-parse HEAD)" = b64a3b69cb65c8c48c1ad9757035fdf3ffc68ff1
+
+        git apply --index "$RUNNER_TEMP/c153.patch"
+
+        test "$(git write-tree)" = 85504a42c493330cfd7aaac52c19797a1e0bf5c1
+
+        test "$(git hash-object -t commit -w --stdin < "$RUNNER_TEMP/c153.commit")"
+        = ab311ec6aefcf05c31f5db17a2eba95d440bfa10
+
+        git push origin ab311ec6aefcf05c31f5db17a2eba95d440bfa10:refs/heads/abph-c153-v011-broader-pool'
