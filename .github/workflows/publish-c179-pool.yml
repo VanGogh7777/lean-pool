@@ -1,4 +1,4 @@
-name: Publish the checked C179 Lean Pool commit
+name: Publish the checked C179 geometry Lean Pool commit
 'on':
   push:
     branches: [stage-c179-checked-pool]
@@ -19,16 +19,16 @@ jobs:
           archive="$RUNNER_TEMP/checked-commit.tar.gz"
           mkdir -p "$payload"
           git show "$GITHUB_SHA:c179-checked-commit.tar.gz" > "$archive"
-          printf '%s  %s\n' '712da92b90b55353d169ee0daea1c1396c0242962d09c2be70d40d64bb555950' "$archive" | sha256sum --check
+          printf '%s  %s\n' '517a0748fb3f94352d7bca97b81cf4000b25a6ffeb9c557dfaa47812e8a8b1c9' "$archive" | sha256sum --check
           tar -xzf "$archive" -C "$payload"
           (cd "$payload"; sha256sum --check <<'CHECKSUMS'
-          e15fcd0815c6f72a6fb653341e4cd94723196f35ae47f434b625eed52a1b6c63  C179.commit
-          fb6b3f9ab87384038e8fe78e214c31d5b6f4a33fe6c01afbc4e1f3d3d1a28339  C179.patch
+          80012f3142832201a564169ce11d63ff470b78f96fab66c88282692a7b36d699  C179.commit
+          f9704aa600d6022fade7a08b2c8121149acd21db5d7668e8e1366cdadd79523d  C179.patch
           CHECKSUMS
           )
-          git fetch --no-tags https://github.com/LeanPool/lean-pool.git b64a3b69cb65c8c48c1ad9757035fdf3ffc68ff1
-          git reset --hard b64a3b69cb65c8c48c1ad9757035fdf3ffc68ff1
+          git fetch --no-tags https://github.com/LeanPool/lean-pool.git a1c9e26d182f293a84aa63a8d5e5b99e0f9d23d8
+          git reset --hard a1c9e26d182f293a84aa63a8d5e5b99e0f9d23d8
           git apply --index "$payload/C179.patch"
-          test "$(git write-tree)" = c4909636dc5474ce6c74ff5268e18a956d71d14f
-          test "$(git hash-object -t commit -w --stdin < "$payload/C179.commit")" = a15763353bed150cdd779bd131663fddf65b97d3
-          git push origin a15763353bed150cdd779bd131663fddf65b97d3:refs/heads/abph-c179-pass-b2-pool
+          test "$(git write-tree)" = 23c481a9bf32957150b32cca4e881a02f2d0cf9c
+          test "$(git hash-object -t commit -w --stdin < "$payload/C179.commit")" = 40a701fb8cfe87580b70ddb715d7f6b65c911f7a
+          git push origin 40a701fb8cfe87580b70ddb715d7f6b65c911f7a:refs/heads/abph-c179-geometry-pool
