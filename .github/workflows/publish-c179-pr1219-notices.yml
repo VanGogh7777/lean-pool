@@ -1,0 +1,84 @@
+name: Publish the checked C179 citations and port notices
+'on':
+  push:
+    branches: [stage-c179-checked-pool]
+    paths: [.github/workflows/publish-c179-pr1219-notices.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'VanGogh7777/lean-pool'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: abph-c179-pass-b2-pool
+      - name: Apply and publish the exact tested commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 848ef70ec7a3095278106e10397c34bd2bac315d
+          base64 --decode > "$RUNNER_TEMP/checked.patch" <<'PAYLOAD'
+          ZGlmZiAtLWdpdCBhL0xlYW5Qb29sL0MxNzlDbG9jay9DMTc5QXgvQmFzaXNDaG9pY2UubGVhbiBi
+          L0xlYW5Qb29sL0MxNzlDbG9jay9DMTc5QXgvQmFzaXNDaG9pY2UubGVhbgppbmRleCA2M2E3ZGY0
+          YzkuLjE1MDc3MWYxNiAxMDA2NDQKLS0tIGEvTGVhblBvb2wvQzE3OUNsb2NrL0MxNzlBeC9CYXNp
+          c0Nob2ljZS5sZWFuCisrKyBiL0xlYW5Qb29sL0MxNzlDbG9jay9DMTc5QXgvQmFzaXNDaG9pY2Uu
+          bGVhbgpAQCAtMyw2ICszLDcgQEAgQ29weXJpZ2h0IChjKSAyMDIxIENocmlzIEh1Z2hlcy4gQWxs
+          IHJpZ2h0cyByZXNlcnZlZC4KIFJlbGVhc2VkIHVuZGVyIEFwYWNoZSAyLjAgbGljZW5zZSBhcyBk
+          ZXNjcmliZWQgaW4gdGhlIGZpbGUgTElDRU5TRS4KIEF1dGhvcnM6IENocmlzIEh1Z2hlcwogLS8K
+          Ky0tIE1vZGlmaWVkIGZvciBMZWFuIFBvb2wgaW50ZWdyYXRpb24uCiBtb2R1bGUKIAogcHVibGlj
+          IGltcG9ydCBNYXRobGliLlJpbmdUaGVvcnkuQWxnZWJyYWljSW5kZXBlbmRlbnQuVHJhbnNjZW5k
+          ZW50YWwKZGlmZiAtLWdpdCBhL0xlYW5Qb29sL0MxNzlDbG9jay9DMTc5UmVjb3ZlcmVkL0MxNzlG
+          L0hlaWdodFNwZWNpYWxpemF0aW9uLmxlYW4gYi9MZWFuUG9vbC9DMTc5Q2xvY2svQzE3OVJlY292
+          ZXJlZC9DMTc5Ri9IZWlnaHRTcGVjaWFsaXphdGlvbi5sZWFuCmluZGV4IDU4ZDlkYTY3My4uMzg3
+          ZDQ1YTQyIDEwMDY0NAotLS0gYS9MZWFuUG9vbC9DMTc5Q2xvY2svQzE3OVJlY292ZXJlZC9DMTc5
+          Ri9IZWlnaHRTcGVjaWFsaXphdGlvbi5sZWFuCisrKyBiL0xlYW5Qb29sL0MxNzlDbG9jay9DMTc5
+          UmVjb3ZlcmVkL0MxNzlGL0hlaWdodFNwZWNpYWxpemF0aW9uLmxlYW4KQEAgLTMsNiArMyw3IEBA
+          IENvcHlyaWdodCAoYykgMjAyNiBNYXJrIEdsYWRkZW4uIEFsbCByaWdodHMgcmVzZXJ2ZWQuCiBS
+          ZWxlYXNlZCB1bmRlciBBcGFjaGUgMi4wIGxpY2Vuc2UgYXMgZGVzY3JpYmVkIGluIHRoZSBmaWxl
+          IExJQ0VOU0UuCiBBdXRob3JzOiBNYXJrIEdsYWRkZW4sIEFubmUgQmFhbmVuLCBNYXLDrWEgSW7D
+          qXMgZGUgRnJ1dG9zLUZlcm7DoW5kZXosIEZpbGlwcG8gQS4gRS4gTnVjY2lvCiAtLworLS0gTW9k
+          aWZpZWQgZm9yIExlYW4gUG9vbCBpbnRlZ3JhdGlvbi4KIAogbW9kdWxlCiAKZGlmZiAtLWdpdCBh
+          L0xlYW5Qb29sL3Byb2plY3RzL2MxNzktYW5vbnltb3VzLWNsb2NrLXJpZ2lkaXR5LnlhbWwgYi9M
+          ZWFuUG9vbC9wcm9qZWN0cy9jMTc5LWFub255bW91cy1jbG9jay1yaWdpZGl0eS55YW1sCmluZGV4
+          IDVjNWQxNGIxNi4uMGNkY2NjNDA4IDEwMDY0NAotLS0gYS9MZWFuUG9vbC9wcm9qZWN0cy9jMTc5
+          LWFub255bW91cy1jbG9jay1yaWdpZGl0eS55YW1sCisrKyBiL0xlYW5Qb29sL3Byb2plY3RzL2Mx
+          NzktYW5vbnltb3VzLWNsb2NrLXJpZ2lkaXR5LnlhbWwKQEAgLTI3LDkgKzI3LDExIEBAIG1haW5f
+          cmVzdWx0czoKICAgICBjb21wYWN0IGNvbXBldGl0b3IuIEdpdmVuIGEgbm9ubmVnYXRpdmUgc3Rh
+          cnQgYW5kIGEgbm9ubmVnYXRpdmUgZGlhbWV0ZXIgYm91bmQgRCwgY29udGFpbm1lbnQgb2YgdGhl
+          IGNvbXBsZXRlCiAgICAgYW5vbnltb3VzIGNvbXBldGl0b3Igd2luZG93IGZvcmNlcyB0aGUgdHdv
+          IGRlZ3JlZS1hdC1tb3N0LXR3byBjbG9ja3MsIGJvdGggd2l0aCBzdHJpY3RseSBwb3NpdGl2ZSBk
+          ZXJpdmF0aXZlCiAgICAgb24gdGhlIG5vbm5lZ2F0aXZlIGhhbGYtbGluZSwgdG8gYWdyZWUgdGhl
+          cmUuIFRoZSB3aW5kb3cgaXMgMjZEIGZvciBhbiBvcmllbnRhdGlvbi1wcmVzZXJ2aW5nIGNvbXBl
+          dGl0b3IKLSAgICBhbmQgNTBEIGluIGdlbmVyYWwuCi0gIHNvdXJjZV9yZWY6ICdbQzE3OSBQYXNz
+          IEIyLCBUaGVvcmVtIDFdKGh0dHBzOi8vZ2l0aHViLmNvbS9WYW5Hb2doNzc3Ny9jMTc5LWxlYW4v
+          YmxvYi9hNzU0NTZmMTQ0NTkyOTAzZTVlZTQ0MTIxOWNlODFhNmE4MjYyMTIyL3BhcGVyL2MxNzlf
+          Y2xvY2tfcmlnaWRpdHlfcGFzc19iMi5wZGYpCi0gICAgwrcgW1Bpbm5lZCBMZWFuIHNjb3BlXSho
+          dHRwczovL2dpdGh1Yi5jb20vVmFuR29naDc3NzcvYzE3OS1sZWFuL2Jsb2IvYTc1NDU2ZjE0NDU5
+          MjkwM2U1ZWU0NDEyMTljZTgxYTZhODI2MjEyMi9zcmMvU29sdXRpb24ubGVhbiknCisgICAgYW5k
+          IDUwRCBpbiBnZW5lcmFsLiBJbiB0aGUgTGVhbiBmb3JtdWxhdGlvbiwgZWFjaCBzYW1wbGluZyBs
+          YXcgaXMgdXBwZXItaGFsZi1wbGFuZSBhcmVhIHJlc3RyaWN0ZWQgdG8KKyAgICBhIGxpZnQgcmVn
+          aW9uIGFuZCBwdXNoZWQgZm9yd2FyZCB0byB0aGUgaG9zdCBxdW90aWVudC4gVGhlIG1hbnVzY3Jp
+          cHQgc3RhdGVzIFRoZW9yZW0gMSB1c2luZyBwcm9kdWN0CisgICAgUmllbWFubmlhbiBhcmVhIG9u
+          IHRoZSBob3N0LgorICBzb3VyY2VfcmVmOiAnW0MxNzkgUGFzcyBCMiwgVGhlb3JlbSAxIChtYW51
+          c2NyaXB0KV0oaHR0cHM6Ly9naXRodWIuY29tL1ZhbkdvZ2g3Nzc3L2MxNzktbGVhbi9ibG9iL2E3
+          NTQ1NmYxNDQ1OTI5MDNlNWVlNDQxMjE5Y2U4MWE2YTgyNjIxMjIvcGFwZXIvYzE3OV9jbG9ja19y
+          aWdpZGl0eV9wYXNzX2IyLnBkZikKKyAgICDCtyBbTGVhbiBmb3JtdWxhdGlvbiBvZiBUaGVvcmVt
+          IDFdKGh0dHBzOi8vZ2l0aHViLmNvbS9WYW5Hb2doNzc3Ny9jMTc5LWxlYW4vYmxvYi9hNzU0NTZm
+          MTQ0NTkyOTAzZTVlZTQ0MTIxOWNlODFhNmE4MjYyMTIyL3NyYy9Tb2x1dGlvbi5sZWFuKScKIG1z
+          YzoKIC0gNTNDMjIKIC0gNTdNNTAK
+          PAYLOAD
+          printf '%s  %s\n' '383f204bd1f48d9e894873dc19c12dbff1d65b14aaa7efd3af6a5194fef444b0' "$RUNNER_TEMP/checked.patch" | sha256sum --check
+          base64 --decode > "$RUNNER_TEMP/checked.commit" <<'PAYLOAD'
+          dHJlZSBjYmI0NjMzMzNkNDQ1OWExOGE1MTIzNjJjZGVmNzRmZTIzY2UzY2E5CnBhcmVudCA4NDhl
+          ZjcwZWM3YTMwOTUyNzgxMDZlMTAzOTdjMzRiZDJiYWMzMTVkCmF1dGhvciBNYXJrIEdsYWRkZW4g
+          PFZhbkdvZ2g3Nzc3QHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbT4gMTc5NjYwNjMwMyAtMDcwMApj
+          b21taXR0ZXIgTWFyayBHbGFkZGVuIDxWYW5Hb2doNzc3N0B1c2Vycy5ub3JlcGx5LmdpdGh1Yi5j
+          b20+IDE3OTY2MDYzMjYgLTA3MDAKCkNsYXJpZnkgQzE3OSBzb3VyY2UgZmlkZWxpdHkgYW5kIHBv
+          cnQgYXR0cmlidXRpb24K
+          PAYLOAD
+          printf '%s  %s\n' 'b268468bcae524fae0046d73831dd9017bdf5f16dc3a0001ff6de0a168d4a13a' "$RUNNER_TEMP/checked.commit" | sha256sum --check
+          git apply --index "$RUNNER_TEMP/checked.patch"
+          test "$(git write-tree)" = cbb463333d4459a18a512362cdef74fe23ce3ca9
+          test "$(git hash-object -t commit -w --stdin < "$RUNNER_TEMP/checked.commit")" = 248867449929fb4ebe8ba2337ed4cbec23ddf74c
+          git push origin 248867449929fb4ebe8ba2337ed4cbec23ddf74c:refs/heads/abph-c179-pass-b2-pool
